@@ -1,0 +1,7 @@
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/oracle"
+  to = "/.netlify/functions/oracle"
+  status = 200

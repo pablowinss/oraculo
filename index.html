@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oráculo Hermético</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --void: #06040f;
+    --deep: #0e0820;
+    --veil: #17102e;
+    --gold: #c9a84c;
+    --gold-dim: #8a6e2f;
+    --gold-glow: #f0d080;
+    --amethyst: #7b5ea7;
+    --parchment: #e8d5a3;
+    --parchment-dim: #a89060;
+    --ink: #1e1530;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--void);
+    color: var(--parchment);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── Stars background ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 12% 8%, rgba(201,168,76,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 34% 22%, rgba(232,213,163,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 56% 5%, rgba(201,168,76,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 14%, rgba(232,213,163,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 91% 31%, rgba(201,168,76,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 7% 45%, rgba(232,213,163,0.3) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 23% 67%, rgba(201,168,76,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 88%, rgba(232,213,163,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 67% 72%, rgba(201,168,76,0.3) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 83% 55%, rgba(232,213,163,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 19% 91%, rgba(201,168,76,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 38% 48%, rgba(232,213,163,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 72% 39%, rgba(201,168,76,0.3) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 95% 82%, rgba(232,213,163,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 60%, rgba(123,94,167,0.4) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── Ambient radial ─── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(123,94,167,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 50% 100%, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  /* ─── Eye of Providence ─── */
+  .eye-container {
+    margin-bottom: 2rem;
+    animation: breathe 4s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(201,168,76,0.3)); }
+    50% { transform: scale(1.04); filter: drop-shadow(0 0 20px rgba(201,168,76,0.6)); }
+  }
+
+  .eye-svg { display: block; }
+
+  /* ─── Header ─── */
+  .site-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-align: center;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .site-subtitle {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--parchment-dim);
+    letter-spacing: 0.08em;
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  /* ─── Divider ─── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+    color: var(--gold-dim);
+    font-size: 1.1rem;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+
+  /* ─── Symbols orbit ─── */
+  .symbols-orbit {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto 2rem;
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    opacity: 0.35;
+  }
+  .sym {
+    font-size: 1.3rem;
+    color: var(--gold);
+    animation: float 6s ease-in-out infinite;
+  }
+  .sym:nth-child(2) { animation-delay: -2s; }
+  .sym:nth-child(3) { animation-delay: -4s; }
+  .sym:nth-child(4) { animation-delay: -1s; }
+  .sym:nth-child(5) { animation-delay: -3s; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  /* ─── Oracle card ─── */
+  .oracle-card {
+    width: 100%;
+    max-width: 620px;
+    background: rgba(14, 8, 32, 0.85);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 4px;
+    padding: 2.5rem 2.5rem 2rem;
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .oracle-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), transparent 40%, transparent 60%, rgba(123,94,167,0.1));
+    pointer-events: none;
+  }
+
+  /* Corner ornaments */
+  .oracle-card::after {
+    content: '✦';
+    position: absolute;
+    top: 0.6rem;
+    right: 0.8rem;
+    font-size: 0.7rem;
+    color: var(--gold-dim);
+    opacity: 0.6;
+  }
+
+  .card-corner-tl {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.8rem;
+    font-size: 0.7rem;
+    color: var(--gold-dim);
+    opacity: 0.6;
+  }
+
+  .question-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  textarea {
+    width: 100%;
+    background: rgba(6, 4, 15, 0.8);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 2px;
+    color: var(--parchment);
+    font-family: 'EB Garamond', serif;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    padding: 1rem 1.1rem;
+    resize: none;
+    outline: none;
+    transition: border-color 0.3s;
+    min-height: 90px;
+  }
+
+  textarea::placeholder { color: rgba(168,144,96,0.45); font-style: italic; }
+  textarea:focus { border-color: rgba(201,168,76,0.4); }
+
+  .char-count {
+    text-align: right;
+    font-size: 0.78rem;
+    color: var(--parchment-dim);
+    opacity: 0.5;
+    margin-top: 0.3rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .consult-btn {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 2px;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .consult-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(201,168,76,0.06);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+
+  .consult-btn:hover::before { transform: scaleX(1); }
+  .consult-btn:hover { border-color: rgba(201,168,76,0.8); color: var(--gold-glow); }
+  .consult-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .consult-btn:disabled::before { display: none; }
+
+  /* ─── Loading ritual ─── */
+  .ritual-loading {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem 0 1rem;
+    text-align: center;
+  }
+
+  .ritual-loading.visible { display: flex; }
+
+  .ritual-circle {
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(201,168,76,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 1.5s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .ritual-text {
+    font-style: italic;
+    color: var(--parchment-dim);
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── Response ─── */
+  .response-area {
+    display: none;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .response-area.visible { display: block; }
+
+  .response-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .arcana-symbol {
+    font-size: 1.6rem;
+    color: var(--gold);
+    line-height: 1;
+    animation: breathe 4s ease-in-out infinite;
+  }
+
+  .arcana-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .arcana-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+
+  .response-text {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.08rem;
+    line-height: 1.85;
+    color: var(--parchment);
+    min-height: 60px;
+  }
+
+  .response-text em {
+    color: var(--gold-glow);
+    font-style: italic;
+  }
+
+  .cursor-blink {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--gold);
+    vertical-align: text-bottom;
+    animation: blink 0.8s step-end infinite;
+    margin-left: 1px;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .response-footer {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(201,168,76,0.08);
+    display: flex;
+    justify-content: center;
+  }
+
+  .new-query-btn {
+    background: transparent;
+    border: none;
+    color: var(--parchment-dim);
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+    padding: 0.5rem 1rem;
+  }
+
+  .new-query-btn:hover { color: var(--gold); }
+
+  /* ─── Credits ─── */
+  .credits-area {
+    width: 100%;
+    max-width: 620px;
+    margin: 1.5rem auto 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: rgba(168,144,96,0.4);
+    font-style: italic;
+  }
+
+  .credits-count {
+    color: var(--gold-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    font-style: normal;
+  }
+
+  /* ─── Footer ─── */
+  .footer-symbol {
+    margin-top: 3.5rem;
+    text-align: center;
+    font-size: 1.2rem;
+    color: var(--gold-dim);
+    opacity: 0.3;
+    letter-spacing: 1rem;
+  }
+
+  /* ─── Error ─── */
+  .error-msg {
+    display: none;
+    margin-top: 1.2rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid rgba(180,60,60,0.3);
+    border-radius: 2px;
+    color: #e8a0a0;
+    font-size: 0.88rem;
+    font-style: italic;
+    text-align: center;
+  }
+  .error-msg.visible { display: block; }
+
+  @media (max-width: 480px) {
+    .oracle-card { padding: 1.8rem 1.4rem 1.5rem; }
+    .site-title { letter-spacing: 0.1em; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Eye of Providence SVG -->
+  <div class="eye-container">
+    <svg class="eye-svg" width="80" height="72" viewBox="0 0 80 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Triangle -->
+      <polygon points="40,4 76,68 4,68" stroke="rgba(201,168,76,0.6)" stroke-width="1" fill="none"/>
+      <!-- Rays from triangle -->
+      <line x1="40" y1="4" x2="40" y2="0" stroke="rgba(201,168,76,0.4)" stroke-width="0.8"/>
+      <line x1="76" y1="68" x2="79" y2="71" stroke="rgba(201,168,76,0.4)" stroke-width="0.8"/>
+      <line x1="4" y1="68" x2="1" y2="71" stroke="rgba(201,168,76,0.4)" stroke-width="0.8"/>
+      <line x1="28" y1="10" x2="23" y2="7" stroke="rgba(201,168,76,0.25)" stroke-width="0.7"/>
+      <line x1="52" y1="10" x2="57" y2="7" stroke="rgba(201,168,76,0.25)" stroke-width="0.7"/>
+      <line x1="70" y1="60" x2="74" y2="60" stroke="rgba(201,168,76,0.25)" stroke-width="0.7"/>
+      <line x1="10" y1="60" x2="6" y2="60" stroke="rgba(201,168,76,0.25)" stroke-width="0.7"/>
+      <!-- Eye white -->
+      <ellipse cx="40" cy="38" rx="18" ry="10" fill="rgba(6,4,15,0.9)" stroke="rgba(201,168,76,0.5)" stroke-width="0.8"/>
+      <!-- Iris -->
+      <circle cx="40" cy="38" r="7" fill="none" stroke="rgba(201,168,76,0.7)" stroke-width="0.8"/>
+      <!-- Pupil -->
+      <circle cx="40" cy="38" r="3.5" fill="rgba(201,168,76,0.9)"/>
+      <!-- Highlight -->
+      <circle cx="41.5" cy="36.5" r="1" fill="rgba(255,240,180,0.8)"/>
+      <!-- Inner glow ring -->
+      <circle cx="40" cy="38" r="5.5" fill="none" stroke="rgba(201,168,76,0.25)" stroke-width="0.5"/>
+    </svg>
+  </div>
+
+  <h1 class="site-title">Oráculo Hermético</h1>
+  <p class="site-subtitle">As vozes dos arquétipos aguardam tua pergunta</p>
+
+  <div class="divider">☿</div>
+
+  <div class="symbols-orbit" aria-hidden="true">
+    <span class="sym">☉</span>
+    <span class="sym">☽</span>
+    <span class="sym">♄</span>
+    <span class="sym">♃</span>
+    <span class="sym">♂</span>
+  </div>
+
+  <!-- Main card -->
+  <div class="oracle-card" role="main">
+    <span class="card-corner-tl">✦</span>
+
+    <div id="query-section">
+      <span class="question-label">Tua consulta</span>
+      <textarea
+        id="question-input"
+        maxlength="400"
+        placeholder="Faz tua pergunta ao oráculo... O que buscas saber? Que dúvida carregas?"
+        rows="3"
+        aria-label="Digite sua pergunta ao oráculo"
+      ></textarea>
+      <div class="char-count"><span id="char-num">0</span> / 400</div>
+
+      <button class="consult-btn" id="consult-btn" disabled>
+        Consultar o Oráculo
+      </button>
+
+      <div class="error-msg" id="error-msg" role="alert"></div>
+    </div>
+
+    <!-- Loading -->
+    <div class="ritual-loading" id="ritual-loading" aria-live="polite">
+      <div class="ritual-circle"></div>
+      <p class="ritual-text" id="ritual-text">Os véus se abrem...</p>
+    </div>
+
+    <!-- Response -->
+    <div class="response-area" id="response-area" aria-live="polite">
+      <div class="response-header">
+        <div class="arcana-symbol" id="arcana-symbol" aria-hidden="true">☿</div>
+        <div>
+          <span class="arcana-label">Arcano Regente</span>
+          <div class="arcana-name" id="arcana-name">Mercúrio</div>
+        </div>
+      </div>
+
+      <div class="response-text" id="response-text"></div>
+
+      <div class="response-footer">
+        <button class="new-query-btn" id="new-query-btn">
+          ← Fazer nova consulta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="credits-area">
+    <span>Consultas restantes:</span>
+    <span class="credits-count" id="credits-display">3</span>
+  </div>
+
+  <div class="footer-symbol" aria-hidden="true">☿ ☉ ☽</div>
+
+</div>
+
+<script>
+const ARCANA = [
+  { symbol: '☿', name: 'Mercúrio', tema: 'comunicação, pensamento, viagem, transmutação' },
+  { symbol: '☉', name: 'Sol', tema: 'propósito, identidade, vitalidade, iluminação' },
+  { symbol: '☽', name: 'Lua', tema: 'intuição, ciclos, o oculto, o inconsciente' },
+  { symbol: '♄', name: 'Saturno', tema: 'karma, tempo, limites, provação e maturidade' },
+  { symbol: '♃', name: 'Júpiter', tema: 'expansão, abundância, sabedoria, fortuna' },
+  { symbol: '♂', name: 'Marte', tema: 'vontade, conflito, coragem, força interior' },
+  { symbol: '♀', name: 'Vênus', tema: 'amor, beleza, valores, o que atraímos' },
+  { symbol: '⊕', name: 'A Terra', tema: 'o manifestado, o concreto, o corpo, a matéria' },
+];
+
+const RITUAL_TEXTS = [
+  'Os véus se abrem...',
+  'O arquétipo se aproxima...',
+  'As esferas consultadas...',
+  'A voz ressoa no éter...',
+];
+
+const MAX_FREE = 3;
+const CREDITS_KEY = 'oraculo_credits_v1';
+
+let credits = parseInt(localStorage.getItem(CREDITS_KEY) ?? MAX_FREE);
+if (isNaN(credits) || credits < 0) credits = 0;
+
+const qInput = document.getElementById('question-input');
+const charNum = document.getElementById('char-num');
+const consultBtn = document.getElementById('consult-btn');
+const ritualLoading = document.getElementById('ritual-loading');
+const ritualText = document.getElementById('ritual-text');
+const responseArea = document.getElementById('response-area');
+const responseText = document.getElementById('response-text');
+const arcanaSymbol = document.getElementById('arcana-symbol');
+const arcanaName = document.getElementById('arcana-name');
+const newQueryBtn = document.getElementById('new-query-btn');
+const creditsDisplay = document.getElementById('credits-display');
+const errorMsg = document.getElementById('error-msg');
+const querySection = document.getElementById('query-section');
+
+function updateCreditsDisplay() {
+  creditsDisplay.textContent = credits;
+  creditsDisplay.style.color = credits === 0 ? '#e8a0a0' : '';
+}
+
+updateCreditsDisplay();
+
+qInput.addEventListener('input', () => {
+  const len = qInput.value.length;
+  charNum.textContent = len;
+  consultBtn.disabled = len < 8 || credits <= 0;
+});
+
+newQueryBtn.addEventListener('click', () => {
+  responseArea.classList.remove('visible');
+  querySection.style.display = '';
+  qInput.value = '';
+  charNum.textContent = '0';
+  consultBtn.disabled = true;
+  errorMsg.classList.remove('visible');
+  qInput.focus();
+});
+
+function showError(msg) {
+  errorMsg.textContent = msg;
+  errorMsg.classList.add('visible');
+}
+
+function pickArcana(question) {
+  const q = question.toLowerCase();
+  if (/amor|relacionamento|coração|sentimento|parceiro|paixão/.test(q)) return ARCANA[6];
+  if (/trabalho|dinheiro|carreira|negócio|financ/.test(q)) return ARCANA[4];
+  if (/medo|força|decisão|coragem|batalha|conflito/.test(q)) return ARCANA[5];
+  if (/passado|karma|destino|dívida|padrão|repetição/.test(q)) return ARCANA[3];
+  if (/intuição|sonho|sinal|pressentimento|espiritual/.test(q)) return ARCANA[2];
+  if (/propósito|identidade|quem sou|caminho|missão/.test(q)) return ARCANA[1];
+  if (/concreto|manifesta|real|como fazer|passo/.test(q)) return ARCANA[7];
+  return ARCANA[Math.floor(Math.random() * ARCANA.length)];
+}
+
+async function streamOraculoResponse(question, arcana) {
+  const systemPrompt = `Você é um oráculo hermético. Responde às perguntas humanas através da sabedoria dos mistérios antigos: Hermetismo, Kabbalah, Astrologia, Alquimia, Tarô e Filosofia Esotérica.
+
+O arcano regente desta consulta é ${arcana.name} (${arcana.symbol}), que governa: ${arcana.tema}.
+
+Sua voz é:
+- Poética e simbólica, nunca direta ou literal
+- Profunda, não superficial
+- Use metáforas de elementos (fogo, água, terra, ar, éter)
+- Referencie o arcano regente naturalmente na resposta
+- Fale como um ser antigo e sábio, não como um chatbot
+- Nunca dê conselhos práticos diretos — fale em símbolos, arquétipos e princípios
+- Tamanho: 3 a 5 parágrafos. Cada parágrafo breve e denso.
+- Termine com uma sentença que ressoa como revelação final
+
+Língua: português brasileiro, tom elevado mas compreensível.`;
+
+  const response = await fetch('/oracle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      system: systemPrompt,
+      messages: [{ role: 'user', content: question }],
+    }),
+  });
+
+  if (!response.ok) throw new Error(`Erro ${response.status}`);
+
+  const data = await response.json();
+  const fullText = data.text || '';
+
+  await typewriterEffect(fullText, responseText);
+}
+
+async function typewriterEffect(text, el) {
+  el.textContent = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor-blink';
+  el.appendChild(cursor);
+  for (let i = 0; i < text.length; i++) {
+    el.textContent = text.slice(0, i + 1);
+    el.appendChild(cursor);
+    await new Promise(r => setTimeout(r, 18));
+  }
+  cursor.remove();
+  el.textContent = text;
+}
+
+consultBtn.addEventListener('click', async () => {
+  const question = qInput.value.trim();
+  if (!question || question.length < 8) return;
+  if (credits <= 0) { showError('Tuas consultas gratuitas se esgotaram. Em breve, pacotes de créditos.'); return; }
+
+  errorMsg.classList.remove('visible');
+  const arcana = pickArcana(question);
+
+  arcanaSymbol.textContent = arcana.symbol;
+  arcanaName.textContent = arcana.name;
+
+  querySection.style.display = 'none';
+  ritualText.textContent = RITUAL_TEXTS[Math.floor(Math.random() * RITUAL_TEXTS.length)];
+  ritualLoading.classList.add('visible');
+
+  let ritualInterval = setInterval(() => {
+    ritualText.textContent = RITUAL_TEXTS[Math.floor(Math.random() * RITUAL_TEXTS.length)];
+  }, 2000);
+
+  try {
+    await new Promise(r => setTimeout(r, 900));
+    ritualLoading.classList.remove('visible');
+    responseArea.classList.add('visible');
+
+    clearInterval(ritualInterval);
+
+    credits--;
+    localStorage.setItem(CREDITS_KEY, credits);
+    updateCreditsDisplay();
+
+    await streamOraculoResponse(question, arcana);
+  } catch (err) {
+    clearInterval(ritualInterval);
+    ritualLoading.classList.remove('visible');
+    querySection.style.display = '';
+    responseArea.classList.remove('visible');
+    credits++;
+    localStorage.setItem(CREDITS_KEY, credits);
+    updateCreditsDisplay();
+    showError('O oráculo está em silêncio neste momento. Tenta novamente.');
+    console.error(err);
+  }
+});
+
+if (credits <= 0) {
+  consultBtn.disabled = true;
+  showError('Tuas consultas gratuitas se esgotaram. Em breve, pacotes de créditos.');
+}
+</script>
+</body>
+</html>
